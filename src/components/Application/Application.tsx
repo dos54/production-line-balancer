@@ -1,61 +1,32 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useMemo } from 'react'
+import { useNodes } from '@/hooks/useNodes'
 import NodeCard from '@/components/NodeCard/NodeCard'
 
 import styles from './Application.module.css'
 
-import type { Node } from '@/types/appState'
+import type { Machine } from '@/types/flow'
 
-let nodeCounter = 0
-
-export function generateNewNode(): Node {
-  return {
-    id: `node-${++nodeCounter}`,
-    name: `New Node`,
-    processTime: 0,
-    inputs: [],
-    outputs: [],
-  }
-}
+import { generateNewMachine, removeMachineNode } from '@/utils/nodes'
 
 export default function Application() {
+  const seed = useMemo<Machine[]>(() => [generateNewMachine()], [])
 
-  const [nodes, setNodes] = useState<Node[]>([])
-
-  // Check if appState already exists in localStorage, if not then generate one with seed values
-  useEffect(() => {
-    const saved = localStorage.getItem('appState')
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved)
-        if (Array.isArray(parsed)) setNodes(parsed)
-      } catch {
-        console.warn('Invalid JSON in localStorage')
-      }
-    } else {
-      setNodes([
-        { id: '1', name: 'Cutter', processTime: 5, inputs: [], outputs: [] },
-        { id: '2', name: 'Assembler', processTime: 10, inputs: ['1'], outputs: [] }
-      ])
+  const { nodes, setNodes } = useNodes(
+    seed,
+    {
+      storageKey: 'production-balancer:nodes', debounceMs: 300
     }
-  }, [])
+  )
 
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      localStorage.setItem('appState', JSON.stringify(nodes))
-    }, 300)
-
-    return () => clearTimeout(timeout)
-  }, [nodes])
-
-  const updateNode = (id: string, data: Partial<Node>) => {
+  const updateMachine = (id: string, data: Partial<Machine>) => {
     setNodes(prev =>
       prev.map(n => (n.id === id ? { ...n, ...data } : n))
     )
   }
 
-  const insertNodeAfter = (id: string, newNode: Node) => {
+  const insertNodeAfter = (id: string, newNode: Machine) => {
     setNodes(prev => {
       const index = prev.findIndex(n => n.id === id)
       if (index === -1) return prev
@@ -65,11 +36,33 @@ export default function Application() {
     })
   }
 
+  const addMachineToEnd = () => {
+    setNodes(
+      prev => [...prev, generateNewMachine()]
+    )
+  }
+
+  const deleteNode = (id: string) => {
+    setNodes(prev => removeMachineNode(prev, id))
+  }
+
   return (
+    <>
     <div className={styles.cardHolder}>
       {nodes.map(node => (
-        <NodeCard key={node.id} node={node} updateNode={updateNode} insertAfter={insertNodeAfter} />
+        <NodeCard key={node.id} 
+          machine={node} 
+          updateNode={updateMachine} 
+          insertAfter={insertNodeAfter} 
+          deleteNode={deleteNode} />
       ))}
     </div>
+    <button
+      onClick={addMachineToEnd}
+    >
+      +
+    </button>
+    </>
+
   )
 }

@@ -1,37 +1,64 @@
 import styles from './NodeCard.module.css'
 
-import type { Node } from "@/types/appState"
+import type { Machine } from "@/types/flow"
 
-import { generateNewNode } from '../Application/Application'
+import { generateNewMachine } from '@/utils/nodes'
+import IOEditor from '../IOEditor/IOEditor'
 
 type Props = {
-  node: Node
-  updateNode: (id: string, data: Partial<Node>) => void
-  insertAfter: (id: string, newNode: Node) => void
+  machine: Machine
+  updateNode: (id: string, data: Partial<Machine>) => void
+  insertAfter: (id: string, newNode: Machine) => void
+  deleteNode: (id: string) => void
 }
 
-export default function NodeCard({node, updateNode, insertAfter}: Props) {
+export default function NodeCard({machine, updateNode, insertAfter, deleteNode}: Props) {
   return (
     <div className={styles.card}>
       <label>
         Machine Name
         <input type="text"
-          value={node.name}
+          value={machine.name}
           onChange={e => 
-            updateNode(node.id, {name: e.target.value})
+            updateNode(machine.id, {name: e.target.value})
           }
         />
       </label>
       <label>
-        Process Time
+        Number of Machines
+        <input type="number" 
+          value={machine.numberOfMachines}
+          onChange={e => updateNode(machine.id, { numberOfMachines: Number(e.target.value) })}
+        />
+      </label>
+      <label>
+        Process Time (Seconds)
         <input type="number"
-          value={node.processTime}
+          value={machine.processTimeSec}
           onChange={e => 
-            updateNode(node.id, {processTime: Number(e.target.value) })
+            updateNode(machine.id, {processTimeSec: Number(e.target.value) })
           }
         />
       </label>
-      <button onClick={() => insertAfter(node.id, generateNewNode())}> + </button>
+
+      <IOEditor 
+        title={`${machine.name} Consumes`}
+        ios={machine.consumes}
+        processTimeSec={machine.processTimeSec}
+        numberOfMachines={machine.numberOfMachines}
+        onChange={next => updateNode(machine.id, { consumes: next })}
+      />
+
+      <IOEditor 
+        title={`${machine.name} Produces`}
+        ios={machine.produces}
+        processTimeSec={machine.processTimeSec}
+        numberOfMachines={machine.numberOfMachines}
+        onChange={next => updateNode(machine.id, { produces: next })}
+      />
+
+      <button onClick={() => insertAfter(machine.id, generateNewMachine())}> + </button>
+      <button onClick={() => deleteNode(machine.id)}> - </button>
     </div>
   )
 }

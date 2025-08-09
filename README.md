@@ -1,36 +1,25 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Overview
 
-## Getting Started
+This is an application meant to help with balancing production lines. The main idea is that it allows a user to input consumed resources and produced resources from a given machine/process. This can be a difficult problem to solve. For example, what if factory A is able to produce 160 of a product in a day, but factory B only consumes 50 of that product per day? Ideally you would produce exactly how much you consume, to avoid needing storage space or shutting down one of your factories.
 
-First, run the development server:
+To start the application, go to the root folder of the app. Run 'npm run dev' to start the development server.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+[Software Demo Video](https://youtu.be/-6Ewvn3uoeI)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+# Web Pages
 
-## Learn More
+There are two main pages, with a ton of interactivity: the main or 'home' page, and the summary page. The main page is where most of the interactivity happens, allowing the user to add machines/nodes and edit them. The summary page is meant to summarize the rate of production/consumption of resources.
 
-To learn more about Next.js, take a look at the following resources:
+# Development Environment
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+This software was developed using React, NodeJS, and NextJS. It was written in the TypeScript programming language.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+# Future Work
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+* Expand on the summary page
+* Refine the UI
+* Allow for users to export and import JSON, so that a project can be saved and loaded at a later date
+* Allow machines to be 'connected'
+* Aggregate all consumed/produced materials to correctly calculate the net production and consumption of materials (if I produce 3 iron and consume 2 iron then I really only produced 1!)
